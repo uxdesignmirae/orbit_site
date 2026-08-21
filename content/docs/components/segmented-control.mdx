@@ -1,0 +1,51 @@
+---
+title: SegmentedControl
+description: 3~5개의 상호 배타적인 뷰를 전환합니다. 기간 필터처럼 선택지가 짧고 고정된 경우에 씁니다.
+---
+
+<DocMeta status="stable" since="0.1.0" />
+
+## 기본
+
+<Preview name="segmented-basic" />
+
+세그먼트는 **선택지를 모두 보여준 채 전환**합니다. 사용자가 지금 어디에 있고 어디로 갈 수 있는지 한눈에 보입니다.
+
+## Tabs와 무엇이 다른가
+
+둘 다 뷰를 전환하지만 쓰임이 다릅니다.
+
+| | SegmentedControl | [Tabs](/docs/components/tabs) |
+| --- | --- | --- |
+| 바꾸는 것 | 같은 데이터의 **보는 방식** | 다른 **내용** |
+| 선택지 | 3~5개, 짧은 단어 | 개수 제한 없음, 긴 이름 가능 |
+| 위치 | 콘텐츠 위 어디든 | 콘텐츠 영역 상단에 고정 |
+| 예시 | 1일/1주/1개월 기간 필터 | 보유종목 / 주문내역 / 거래내역 |
+
+기간 필터는 같은 차트를 다른 범위로 보는 것이므로 세그먼트, 보유종목과 주문내역은 서로 다른 데이터이므로 탭입니다.
+
+<Callout tone="warning" title="6개를 넘기지 마세요">
+  세그먼트는 전체 너비를 나눠 갖기 때문에 개수가 늘면 각 항목이 좁아져 라벨이
+  잘립니다. 6개 이상이면 Select나 Chip 필터가 낫습니다.
+</Callout>
+
+## Props
+
+<PropsTable
+  rows={[
+    { name: "items", type: "{ value: string; label: ReactNode }[]", required: true, description: "선택지 목록. 라벨은 2~4자를 권장합니다." },
+    { name: "value", type: "string", description: "제어 컴포넌트의 현재 값." },
+    { name: "defaultValue", type: "string", description: "비제어 컴포넌트의 초기 값. 생략하면 첫 항목." },
+    { name: "onValueChange", type: "(value: string) => void", description: "선택이 바뀔 때 호출됩니다." },
+    { name: "size", type: '"sm" | "md"', default: '"md"', description: "높이. sm 28px, md 36px." },
+    { name: "fullWidth", type: "boolean", default: "false", description: "부모 너비를 채우고 항목을 균등 분할합니다." },
+    { name: "aria-label", type: "string", description: "그룹의 목적. 예: '조회 기간'." },
+  ]}
+/>
+
+## 접근성
+
+- `role="tablist"` / `role="tab"`으로 구성되어 그룹의 성격이 전달됩니다
+- 좌우 방향키로 이동하며 이동과 동시에 선택됩니다
+- 선택되지 않은 항목은 `tabIndex={-1}`이라 Tab 한 번으로 그룹을 지나갑니다
+- 선택 상태를 배경색만으로 표시하지 않도록 `aria-selected`가 함께 붙습니다

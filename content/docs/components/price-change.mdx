@@ -1,0 +1,103 @@
+---
+title: PriceChange
+description: 등락을 색·기호·부호 세 가지로 동시에 전달합니다. ORBIT에서 증권 도메인에 가장 특화된 컴포넌트입니다.
+---
+
+<DocMeta status="stable" since="0.1.0" />
+
+## 기본
+
+<Preview name="price-change-basic" />
+
+## 세 겹으로 전달한다
+
+한국 남성의 약 5%가 색각 이상입니다. 등락을 빨강·파랑으로만 구분하면 이들에게는 두 값이 같아 보입니다. 자산 정보에서 이건 단순한 불편이 아닙니다.
+
+PriceChange는 방향을 세 가지 방법으로 동시에 알립니다.
+
+1. **색** — 빨강(상승) / 코발트(하락) / 회색(보합)
+2. **기호** — ▲ / ▼ / —
+3. **부호** — + / −
+
+여기에 스크린리더 전용 텍스트("상승", "하락", "보합")가 더해져 네 겹이 됩니다.
+
+<Callout tone="warning" title="기호를 지우지 마세요">
+  디자인이 깔끔해 보인다는 이유로 ▲▼를 빼는 요청이 자주 들어옵니다. 그러면
+  색만 남고, 색각 이상 사용자는 자기 자산이 늘었는지 줄었는지 알 수 없게 됩니다.
+</Callout>
+
+## 표 안에서
+
+<Preview name="price-change-table" />
+
+목록에서는 `size="sm"`을 씁니다. 종목명과 현재가는 무채색으로 두고 등락만 색을 입히면, 눈이 자연스럽게 등락 열로 갑니다.
+
+## 상승이 빨강인 이유
+
+국내 증시는 **상승 빨강 / 하락 파랑**이 관행입니다. 미국·유럽은 반대(상승 초록 / 하락 빨강)입니다.
+
+ORBIT은 국내 관행을 기본값으로 두되, 토큰을 분리해 두었습니다.
+
+```css
+--market-up: var(--orbit-red-600);
+--market-down: var(--orbit-cobalt-600);
+```
+
+해외 사용자를 위한 설정이 필요해지면 이 두 토큰만 바꾸면 됩니다. `--danger`(오류)와 `--market-up`(상승)을 같은 토큰으로 묶지 않은 것도 같은 이유입니다.
+
+## 하락 파랑과 브랜드 파랑
+
+하락에 쓰는 코발트(`#1B47D5`)는 브랜드 블루(`#0059A6`)와 다른 색입니다. 같은 파랑이면 사용자가 하락 수치를 링크로 착각해 눌러보게 됩니다.
+
+## 금액 표기 (Money)
+
+<Preview name="money-basic" />
+
+금액 표기 전용 컴포넌트입니다. `tabular-nums`와 천 단위 구분자가 기본 적용되고, 단위는 작고 흐리게 표시됩니다.
+
+`signed`와 `colored`를 함께 켜면 손익처럼 부호가 중요한 값에 쓸 수 있습니다.
+
+## Props
+
+### PriceChange Props
+
+<PropsTable
+  rows={[
+    { name: "change", type: "number", required: true, description: "등락폭. 부호로 방향을 판단합니다." },
+    { name: "rate", type: "number", description: "등락률(%). 생략하면 표시하지 않습니다." },
+    { name: "unit", type: "string", default: '"원"', description: "등락폭의 단위." },
+    { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "글자 크기." },
+    { name: "rateOnly", type: "boolean", default: "false", description: "등락폭을 숨기고 등락률만 노출합니다. 좁은 열에 씁니다." },
+    { name: "filled", type: "boolean", default: "false", description: "배경이 있는 pill 형태. 카드 안에서 강조할 때." },
+  ]}
+/>
+
+### Money Props
+
+<PropsTable
+  rows={[
+    { name: "value", type: "number", required: true, description: "금액." },
+    { name: "unit", type: "string", default: '"원"', description: "통화 단위." },
+    { name: "signed", type: "boolean", default: "false", description: "부호를 항상 표시합니다. 손익·입출금 내역에 씁니다." },
+    { name: "colored", type: "boolean", default: "false", description: "부호에 따라 등락 색을 입힙니다." },
+    { name: "size", type: '"sm" | "md" | "lg" | "xl"', default: '"md"', description: "글자 크기. xl은 대표 금액 하나에만." },
+  ]}
+/>
+
+## 유틸리티
+
+```tsx
+import { getDirection } from "@miraeasset/orbit";
+
+getDirection(1200);  // "up"
+getDirection(-850);  // "down"
+getDirection(0);     // "flat"
+```
+
+차트나 커스텀 UI에서 같은 판정 기준을 쓰고 싶을 때 사용합니다.
+
+## 접근성
+
+- 기호(▲▼)는 `aria-hidden`이고, `sr-only` 텍스트가 "상승/하락/보합"을 읽습니다
+- 색 대비: `--market-up` on `--bg` = 5.1:1, `--market-down` on `--bg` = 6.3:1 (모두 AA 통과)
+- 실시간 갱신 시 `aria-live`를 걸지 마세요. 초당 여러 번 읽어 사용이 불가능해집니다

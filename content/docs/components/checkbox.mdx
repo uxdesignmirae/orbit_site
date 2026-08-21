@@ -1,0 +1,56 @@
+---
+title: Checkbox
+description: 독립적인 선택. 여러 개를 동시에 고를 수 있고, 하나만 있을 때는 켜기/끄기가 아니라 동의·포함을 뜻합니다.
+---
+
+<DocMeta status="stable" since="0.1.0" />
+
+## 기본
+
+<Preview name="checkbox-basic" />
+
+`description`을 주면 라벨 아래에 보조 설명이 붙습니다. 라벨과 설명 모두 클릭 영역에 포함되므로 터치 영역이 자연스럽게 넓어집니다.
+
+## 전체 선택
+
+<Preview name="checkbox-indeterminate" />
+
+일부만 선택된 상태는 `indeterminate`로 표현합니다. 체크(✓)도 빈칸도 아닌 **줄표(—)**로, "전부는 아니지만 아무것도 아닌 것도 아니다"를 나타냅니다.
+
+`indeterminate`는 HTML 속성이 아니라 DOM 프로퍼티라서 React에서는 ref로 직접 설정해야 합니다. ORBIT의 Checkbox는 이를 내부에서 처리합니다.
+
+<Callout tone="info" title="약관 동의 화면의 규칙">
+  필수와 선택 약관이 섞여 있다면 "전체 동의"는 선택 항목까지 켭니다. 다만
+  마케팅 수신처럼 별도 고지가 필요한 항목은 전체 동의에 포함하지 않는 것이
+  안전합니다. 법무 검토를 먼저 받으세요.
+</Callout>
+
+## Checkbox vs Switch
+
+| | Checkbox | [Switch](/docs/components/switch) |
+| --- | --- | --- |
+| 반영 시점 | 저장/확인을 눌러야 적용 | 켜는 즉시 적용 |
+| 개수 | 여러 개 동시 선택 | 대개 독립적인 하나 |
+| 맥락 | 폼, 목록 선택, 약관 동의 | 설정 화면 |
+
+주문 폼 안의 "관심종목에 추가"는 Checkbox(주문과 함께 반영), 설정 화면의 "체결 알림 받기"는 Switch(즉시 반영)입니다.
+
+## Props
+
+<PropsTable
+  rows={[
+    { name: "label", type: "ReactNode", description: "체크박스 옆 라벨. 클릭 영역에 포함됩니다." },
+    { name: "description", type: "string", description: "라벨 아래 보조 설명." },
+    { name: "indeterminate", type: "boolean", default: "false", description: "일부 선택 상태. 전체선택 체크박스에 씁니다." },
+    { name: "size", type: '"sm" | "md"', default: '"md"', description: "박스 크기. sm 16px, md 20px." },
+    { name: "checked", type: "boolean", description: "제어 컴포넌트로 쓸 때의 선택 상태." },
+    { name: "defaultChecked", type: "boolean", description: "비제어 컴포넌트의 초기 상태." },
+    { name: "disabled", type: "boolean", default: "false", description: "비활성." },
+  ]}
+/>
+
+## 접근성
+
+- 네이티브 `<input type="checkbox">`를 시각적으로만 가리고 그대로 씁니다. Space로 토글됩니다
+- `indeterminate`는 `aria-checked="mixed"`로 스크린리더에 전달됩니다
+- 관련된 체크박스 묶음은 `<fieldset>` + `<legend>`로 감싸면 그룹의 목적이 함께 읽힙니다

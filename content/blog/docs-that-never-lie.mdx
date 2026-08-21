@@ -1,0 +1,135 @@
+---
+title: "문서가 거짓말하지 않게 만드는 법"
+description: "예제 코드를 MDX에 복사해 두면 반드시 어긋납니다. demos.tsx 한 파일에서 렌더링과 코드 표시를 동시에 가져오는 구조로 바꾼 이야기."
+date: "2026-06-28"
+author: "박성현"
+role: "Frontend Engineer"
+category: "엔지니어링"
+tags: ["MDX", "문서화", "DX"]
+---
+
+디자인 시스템 문서에서 가장 자주 썩는 부분은 **예제 코드**입니다.
+
+컴포넌트를 고치고, 데모를 고치고, 문서에 적힌 코드 블록은 잊습니다. 3개월 뒤 누군가 문서의 코드를 복사해 붙이면 동작하지 않습니다. 그 순간부터 그 사람은 문서를 믿지 않습니다.
+
+## 흔한 구조
+
+대부분의 문서 사이트는 이렇게 생겼습니다.
+
+````mdx
+<Preview>
+  <Button variant="primary">주문하기</Button>
+</Preview>
+
+```tsx
+<Button variant="primary">주문하기</Button>
+```
+````
+
+같은 코드가 두 번 적혀 있습니다. 위는 실제로 렌더링되고, 아래는 사람이 읽습니다. **둘이 어긋나는 건 시간 문제입니다.**
+
+## 시도했다가 접은 것들
+
+**1. 코드 문자열을 파싱해서 실행**
+
+`react-live` 같은 라이브러리로 코드 블록을 그대로 실행하는 방식. 진짜 단일 소스가 되지만, 스코프에 필요한 모든 것을 주입해야 하고 타입 체크가 안 됩니다. 데모가 `useState`를 쓰기 시작하면 금방 한계가 옵니다.
+
+**2. 코드를 문자열로 export**
+
+```ts
+export const buttonCode = `<Button variant="primary">주문하기</Button>`;
+```
+
+타입 체크가 안 되는 건 똑같고, 문자열 안에서는 편집기가 아무 도움도 주지 않습니다.
+
+## 지금 쓰는 방법
+
+데모를 평범한 React 컴포넌트로 쓰되, **주석으로 구간을 표시**합니다.
+
+```tsx title="components/docs/demos.tsx"
+// #region button-variants
+function ButtonVariants() {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button variant="primary">주문하기</Button>
+      <Button variant="secondary">관심종목</Button>
+    </div>
+  );
+}
+// #endregion
+```
+
+그리고 빌드 시점에 **파일을 텍스트로 읽어 해당 구간만 잘라냅니다.**
+
+```ts title="lib/demo-source.ts"
+const source = fs.readFileSync(DEMO_FILE, "utf8");
+const re = /\/\/ #region (\S+)\n([\s\S]*?)\n\/\/ #endregion/g;
+
+let match;
+while ((match = re.exec(source)) !== null) {
+  map.set(match[1], match[2]);
+}
+```
+
+문서에서는 이름만 부릅니다.
+
+```mdx
+<Preview name="button-variants" />
+```
+
+`Preview`는 서버 컴포넌트입니다. 이름으로 소스를 찾아 shiki로 하이라이팅하고, 같은 이름의 컴포넌트를 렌더링합니다.
+
+```tsx
+export async function Preview({ name }) {
+  const code = getDemoSource(name);
+  const html = await highlight(code, "tsx");
+
+  return (
+    <PreviewShell code={code} html={html}>
+      <Demo name={name} />
+    </PreviewShell>
+  );
+}
+```
+
+## 무엇이 좋아졌나
+
+**타입 체크가 됩니다.** 데모는 평범한 `.tsx` 파일이라 컴포넌트 prop을 바꾸면 데모에서 바로 타입 에러가 납니다. 문서가 깨지기 전에 CI가 먼저 잡습니다.
+
+**어긋날 수가 없습니다.** 보이는 코드와 도는 코드가 같은 바이트입니다.
+
+**데모를 고치는 게 즐겁습니다.** 편집기 자동완성, 포맷터, ESLint가 전부 동작합니다. 문자열 안에서 코드를 쓰던 때와는 완전히 다릅니다.
+
+## 걸린 것들
+
+**`// #region`은 편집기 기능과 겹칩니다.** VS Code가 이 주석을 접기 구간으로 인식합니다. 데모 파일이 길어져도 접어서 볼 수 있으니 오히려 좋았습니다.
+
+**개발 중에는 캐시를 끕니다.** 파일을 매번 읽지 않으면 데모를 고쳐도 코드 블록이 안 바뀝니다.
+
+```ts
+if (cache && process.env.NODE_ENV === "production") return cache;
+```
+
+**데모가 너무 커지면 문서가 읽기 어려워집니다.** 스타일링 코드가 20줄씩 들어가면 정작 보여주려는 API가 묻힙니다. 데모는 짧게 유지하고, 복잡한 조합은 패턴 문서로 옮기는 게 낫습니다.
+
+## 덤: next-mdx-remote를 걷어낸 이야기
+
+이 구조를 만들면서 Next 16 + Turbopack에서 `next-mdx-remote@6`가 **MDX 안 컴포넌트의 props를 통째로 날려버리는** 문제를 만났습니다. `<PropsTable rows={[...]} />`의 `rows`가 `undefined`로 도착했습니다.
+
+`transpilePackages`를 넣어도 그대로여서, `@mdx-js/mdx`의 `compile` + `run`을 직접 쓰는 쪽으로 바꿨습니다. 코드는 열 줄 남짓이고, 중간 레이어가 사라져서 오히려 단순해졌습니다.
+
+```tsx
+const compiled = await compile(source, {
+  outputFormat: "function-body",
+  development: false,
+  remarkPlugins: [remarkGfm],
+  rehypePlugins: [[rehypePrettyCode, { theme: shikiThemes }]],
+});
+
+const { default: Content } = await run(compiled, {
+  ...jsxRuntime,
+  baseUrl: import.meta.url,
+});
+```
+
+래퍼 라이브러리가 한 겹 줄어드는 것만으로 디버깅이 훨씬 쉬워졌습니다. 문서 사이트처럼 오래 유지해야 하는 코드에서는 의존성 하나가 곧 미래의 비용입니다.

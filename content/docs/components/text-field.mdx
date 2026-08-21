@@ -1,0 +1,86 @@
+---
+title: TextField
+description: 한 줄 텍스트 입력. 금액과 수량 입력을 위한 numeric 모드를 함께 제공합니다.
+---
+
+<DocMeta status="stable" since="0.1.0" />
+
+## 기본
+
+<Preview name="text-field-basic" />
+
+`label`을 주면 `<label htmlFor>`와 `id`가 자동으로 연결됩니다. 라벨은 **거의 항상 필요합니다** — placeholder는 입력을 시작하는 순간 사라져서, 사용자가 나중에 이 칸이 무엇이었는지 확인할 수 없습니다.
+
+<DoDont>
+  <Do title="라벨 + 플레이스홀더">
+    라벨 "주문 수량", 플레이스홀더 "최대 1,240주". 라벨은 무엇인지, 플레이스홀더는 어떤 형식인지 알려줍니다.
+  </Do>
+  <Dont title="플레이스홀더를 라벨 대신">
+    "주문 수량"을 플레이스홀더에만 두면, 값을 입력한 뒤 화면에는 숫자만 남습니다. 검토 단계에서 무엇을 입력했는지 알 수 없습니다.
+  </Dont>
+</DoDont>
+
+## 숫자 입력
+
+<Preview name="text-field-numeric" />
+
+`numeric`을 켜면 세 가지가 함께 적용됩니다.
+
+- 오른쪽 정렬 — 자릿수가 늘어나도 끝자리가 고정됩니다
+- `tabular-nums` — 입력 중 숫자 폭이 흔들리지 않습니다
+- `inputMode="numeric"` — 모바일에서 숫자 키패드가 뜹니다
+
+`suffix`로 단위를 넣으면 입력값과 겹치지 않게 오른쪽에 고정됩니다.
+
+<Callout tone="tip" title="type='number'를 쓰지 않는 이유">
+  `type="number"`는 스피너 화살표가 생기고, 스크롤로 값이 바뀌며, 천 단위
+  구분자를 넣을 수 없습니다. 금액 입력에는 `type="text"` + `inputMode="numeric"`
+  조합이 낫습니다.
+</Callout>
+
+## 검증과 오류
+
+<Preview name="text-field-error" />
+
+`error`를 주면 테두리 색이 바뀌고 `aria-invalid`와 `aria-describedby`가 자동으로 연결됩니다.
+
+오류 메시지는 **무엇이 잘못됐는지가 아니라 어떻게 고치는지**를 적습니다.
+
+| 나쁜 예 | 좋은 예 |
+| --- | --- |
+| 잘못된 값입니다 | 주문 가능 수량(1,240주)을 초과했습니다 |
+| 필수 항목입니다 | 주문 수량을 입력해주세요 |
+| 형식 오류 | 계좌번호는 하이픈 없이 11자리로 입력해주세요 |
+
+## Props
+
+<PropsTable
+  rows={[
+    { name: "label", type: "string", description: "필드 라벨. htmlFor/id가 자동 연결됩니다." },
+    { name: "description", type: "string", description: "라벨 아래 보조 설명. 입력 전에 알아야 할 조건을 적습니다." },
+    { name: "error", type: "string", description: "검증 실패 메시지. 주면 invalid 상태가 됩니다." },
+    { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "높이. sm 32px, md 40px, lg 48px." },
+    { name: "numeric", type: "boolean", default: "false", description: "오른쪽 정렬 + tabular-nums + 숫자 키패드." },
+    { name: "suffix", type: "string", description: "오른쪽 고정 단위 표기 (원, 주, %)." },
+    { name: "prefixIcon", type: "ReactNode", description: "왼쪽 아이콘. 주로 검색 필드에 씁니다." },
+    { name: "showCount", type: "boolean", default: "false", description: "글자수 카운터. maxLength와 함께 씁니다." },
+  ]}
+/>
+
+### TextArea
+
+<PropsTable
+  rows={[
+    { name: "label", type: "string", description: "필드 라벨." },
+    { name: "description", type: "string", description: "보조 설명." },
+    { name: "error", type: "string", description: "검증 실패 메시지." },
+    { name: "rows", type: "number", default: "4", description: "기본 표시 줄 수. 세로 리사이즈가 가능합니다." },
+  ]}
+/>
+
+## 접근성
+
+- `label` 없이 쓸 때는 `aria-label`을 직접 넘겨야 합니다
+- 오류는 `aria-describedby`로 필드에 연결되어 스크린리더가 함께 읽습니다
+- 필수 표시(`*`)만으로는 부족합니다. `required` 속성을 함께 넘기세요
+- 자동완성이 도움이 되는 필드에는 `autoComplete`를 지정하세요 (`name`, `tel`, `one-time-code`)

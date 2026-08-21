@@ -1,0 +1,100 @@
+---
+title: 모션
+description: 좋은 모션은 눈에 띄지 않습니다. 무엇이 어디서 왔는지만 알려주고 사라집니다.
+---
+
+## 원칙
+
+**모션은 설명입니다.** 요소가 어디서 왔고 어디로 가는지, 무엇이 무엇에서 파생됐는지 알려주기 위해 존재합니다. 즐거움을 주려고 넣는 애니메이션은 두 번째 봤을 때부터 방해가 됩니다.
+
+증권 서비스에서는 특히 그렇습니다. 사용자는 시세를 확인하러 하루에 수십 번 들어옵니다. 그때마다 0.4초짜리 등장 애니메이션을 보게 하면 안 됩니다.
+
+## 토큰
+
+<MotionScale />
+
+## 지속 시간 고르기
+
+| 움직임의 크기 | 시간 |
+| --- | --- |
+| 색·투명도만 바뀜 | 120ms |
+| 작은 요소가 움직임 (토글, 체크) | 180ms |
+| 큰 표면이 등장·퇴장 (다이얼로그) | 280ms |
+
+**화면 대부분을 덮는 요소일수록 길게, 작은 요소일수록 짧게.** 이동 거리가 길면 같은 시간에도 더 빨라 보이기 때문입니다.
+
+<Callout tone="warning" title="300ms를 넘기지 않습니다">
+  300ms를 넘으면 사용자가 기다리고 있다고 느낍니다. 화면 전체 전환처럼 정말
+  큰 움직임이 아니라면 그 이하로 유지하세요.
+</Callout>
+
+## 이징
+
+`linear`는 쓰지 않습니다. 현실의 물체는 등속으로 움직이지 않아서 기계적으로 보입니다.
+
+- **standard** — 화면 안에서 위치가 바뀌는 대부분
+- **enter** — 밖에서 들어오는 요소. 빠르게 들어와 부드럽게 멈춥니다
+- **exit** — 나가는 요소. 천천히 시작해 빠르게 사라집니다
+
+등장은 눈이 따라갈 시간을 줘야 하고, 퇴장은 이미 볼 일이 끝났으니 빨리 치우는 게 낫습니다.
+
+## 무엇을 애니메이션하나
+
+성능을 위해 `transform`과 `opacity`만 애니메이션합니다. 이 두 속성은 브라우저가 레이아웃 계산 없이 처리할 수 있습니다.
+
+<DoDont>
+  <Do title="transform / opacity">
+    ```css
+    transition: transform 180ms var(--orbit-ease-standard),
+                opacity 180ms var(--orbit-ease-standard);
+    ```
+  </Do>
+  <Dont title="width / height / top / left">
+    ```css
+    transition: height 180ms ease, top 180ms ease;
+    ```
+    매 프레임 레이아웃을 다시 계산해 저사양 기기에서 끊깁니다.
+  </Dont>
+</DoDont>
+
+색 변화(`background-color`, `color`, `border-color`)는 예외적으로 허용합니다. 호버 피드백에 필수이고 비용이 크지 않습니다.
+
+## 실시간 시세는 애니메이션하지 않는다
+
+호가창처럼 초당 여러 번 갱신되는 값에는 전환 효과를 넣지 않습니다. 이전 값의 애니메이션이 끝나기 전에 다음 값이 들어와 숫자가 계속 흐릿한 상태로 남습니다.
+
+대신 **변화 순간에만 짧게 배경을 깜빡입니다.**
+
+```css
+@keyframes flash-up {
+  from { background: var(--market-up-subtle); }
+  to   { background: transparent; }
+}
+
+.price-cell[data-changed="up"] {
+  animation: flash-up 400ms var(--orbit-ease-exit);
+}
+```
+
+## 모션 줄이기 설정 존중
+
+운영체제에서 "동작 줄이기"를 켠 사용자는 전정기관 문제로 애니메이션에 어지러움을 느낄 수 있습니다. 이 설정은 반드시 존중해야 합니다.
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+```
+
+ORBIT의 토큰 파일에 이미 들어 있습니다. 커스텀 애니메이션을 직접 작성할 때도 같은 처리를 해주세요.
+
+<Callout tone="info" title="끄는 게 아니라 줄이는 것">
+  애니메이션을 완전히 없애면 상태 변화를 놓칠 수 있습니다. 이동·회전·확대는
+  제거하되, 투명도 변화 정도는 남겨두는 편이 낫습니다.
+</Callout>

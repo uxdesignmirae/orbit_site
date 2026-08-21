@@ -1,0 +1,87 @@
+---
+title: Dialog
+description: 진행하기 전에 반드시 확인해야 할 때만 씁니다. 돈이 움직이는 화면에서 가장 중요한 안전장치입니다.
+---
+
+<DocMeta status="stable" since="0.1.0" />
+
+## 기본
+
+<Preview name="dialog-basic" align="center" />
+
+다이얼로그는 사용자의 흐름을 완전히 막습니다. 그래서 **정말 멈춰 세워야 할 때만** 씁니다.
+
+| 써야 할 때 | 쓰지 말아야 할 때 |
+| --- | --- |
+| 되돌릴 수 없는 동작 (주문, 해지) | 단순 정보 안내 → Callout |
+| 진행에 꼭 필요한 추가 입력 | 완료 알림 → Toast |
+| 데이터 손실 경고 | 부가 정보 → 상세 화면 |
+
+## 무엇을 확인하는지 적는다
+
+확인 다이얼로그의 목적은 **사용자가 무엇을 하려는지 다시 보게 하는 것**입니다. "정말 실행하시겠습니까?"는 아무것도 다시 보여주지 않습니다.
+
+<DoDont>
+  <Do title="구체적으로">
+    제목: "매수 주문을 실행할까요?"<br />
+    본문: 종목 삼성전자 · 수량 120주 · 주문 금액 8,688,000원<br />
+    버튼: "주문하기"
+  </Do>
+  <Dont title="모호하게">
+    제목: "확인"<br />
+    본문: "정말 진행하시겠습니까?"<br />
+    버튼: "예 / 아니오"<br />
+    무엇을 확인하는지 알 수 없어 습관적으로 "예"를 누르게 됩니다.
+  </Dont>
+</DoDont>
+
+버튼 라벨도 동작을 그대로 씁니다. "예"가 아니라 "주문하기", "확인"이 아니라 "계좌 해지". 그래야 잘못 눌렀을 때 알아챕니다.
+
+## 이탈이 위험할 때
+
+결제나 본인인증처럼 중간에 벗어나면 안 되는 흐름에서는 `dismissible={false}`를 씁니다. 배경 클릭과 Esc가 막히고 닫기 버튼도 사라집니다.
+
+<Callout tone="warning" title="빠져나갈 길은 반드시 남겨두세요">
+  `dismissible={false}`를 쓸 때는 푸터에 "취소" 버튼을 반드시 두어야 합니다.
+  아무 출구도 없는 다이얼로그는 사용자를 가둡니다.
+</Callout>
+
+## 파괴적 동작
+
+되돌릴 수 없는 동작의 실행 버튼은 `variant="danger"`를 씁니다. 취소는 `ghost`로 두어, 급하게 누를 때 취소 쪽으로 손이 가게 합니다.
+
+```tsx
+footer={
+  <>
+    <Button variant="ghost" onClick={close}>취소</Button>
+    <Button variant="danger" onClick={confirm}>계좌 해지</Button>
+  </>
+}
+```
+
+## Props
+
+<PropsTable
+  rows={[
+    { name: "open", type: "boolean", required: true, description: "열림 상태." },
+    { name: "onClose", type: "() => void", required: true, description: "닫기 요청. Esc·배경 클릭·닫기 버튼에서 호출됩니다." },
+    { name: "title", type: "string", required: true, description: "무엇을 확인하는지 적는 제목." },
+    { name: "description", type: "string", description: "결정에 필요한 추가 맥락." },
+    { name: "children", type: "ReactNode", description: "본문. 확인할 값을 요약해 보여줍니다." },
+    { name: "footer", type: "ReactNode", description: "액션 버튼. 취소를 왼쪽, 실행을 오른쪽에 둡니다." },
+    { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "최대 너비." },
+    { name: "dismissible", type: "boolean", default: "true", description: "false면 Esc·배경 클릭·닫기 버튼이 모두 막힙니다." },
+  ]}
+/>
+
+## 접근성
+
+- `role="dialog"` + `aria-modal="true"`로 배경 콘텐츠를 보조기기에서 가립니다
+- 열릴 때 포커스가 다이얼로그로 이동하고, 배경 스크롤이 잠깁니다
+- Esc로 닫힙니다 (`dismissible={false}`인 경우 제외)
+- 모바일에서는 하단에 붙고 데스크톱에서는 가운데 정렬됩니다
+
+<Callout tone="info" title="포커스 트랩">
+  현재 구현은 열릴 때 포커스를 옮기고 배경 스크롤을 잠급니다. 완전한 포커스
+  트랩(Tab이 다이얼로그 밖으로 못 나가게)은 0.2.0에서 추가할 예정입니다.
+</Callout>

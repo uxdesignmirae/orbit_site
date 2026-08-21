@@ -1,0 +1,110 @@
+---
+title: 타이포그래피
+description: 한글과 숫자를 함께 다루는 서체 체계. 금액은 자릿수가 흔들리지 않아야 합니다.
+---
+
+## 서체
+
+| 역할 | 서체 | 이유 |
+| --- | --- | --- |
+| 본문·UI | Pretendard | 한글 자소가 균일하고 작은 크기에서도 획이 뭉치지 않습니다 |
+| 제목 | Spoqa Han Sans Neo | 미래에셋증권이 실제로 쓰는 브랜드 서체입니다 |
+| 숫자·코드 | JetBrains Mono | 고정폭. 코드 블록과 일부 데이터 표에 씁니다 |
+
+```css
+--font-sans: "Pretendard Variable", Pretendard, "Spoqa Han Sans Neo",
+  -apple-system, system-ui, sans-serif;
+--font-display: "Spoqa Han Sans Neo", "Pretendard Variable", sans-serif;
+--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+```
+
+<Callout tone="info" title="왜 서체를 둘로 나눴나">
+  제목은 브랜드가 드러나야 하고, 본문은 오래 읽어도 편해야 합니다. 두 요구가
+  같지 않아서 서체도 나눴습니다. 제목은 화면에서 한두 줄이라 서체가 바뀌는
+  비용이 작고, 브랜드 인상은 대부분 제목에서 만들어집니다.
+</Callout>
+
+## 스케일
+
+<TypeScale />
+
+크기를 8단계로 제한한 이유는, 그 이상 늘려도 사용자는 구분하지 못하고 만드는 쪽만 헷갈리기 때문입니다. 15px과 16px 사이에서 고민이 생긴다면 대개 **크기가 아니라 색이나 굵기로 풀어야 할 문제**입니다.
+
+## 숫자 다루기
+
+증권 서비스의 타이포그래피에서 가장 중요한 규칙입니다.
+
+### 금액에는 반드시 tabular-nums
+
+비례폭 숫자는 `1`이 `8`보다 좁습니다. 금액을 세로로 쌓으면 자릿수가 어긋나 보이고, 값이 실시간으로 바뀌면 글자가 좌우로 흔들립니다.
+
+<DoDont>
+  <Do title="tabular-nums 적용">
+    ```
+    12,400원
+     8,940원
+    72,400원
+    ```
+    자릿수가 맞아 세로로 훑을 수 있습니다.
+  </Do>
+  <Dont title="비례폭 그대로">
+    ```
+    12,400원
+    8,940원
+    72,400원
+    ```
+    끝자리가 어긋나 비교하려면 눈이 매번 다시 정렬해야 합니다.
+  </Dont>
+</DoDont>
+
+```css
+.amount {
+  font-variant-numeric: tabular-nums;
+}
+```
+
+Tailwind에서는 `tabular-nums` 유틸리티를 씁니다. [Money](/docs/components/price-change)와 [PriceChange](/docs/components/price-change) 컴포넌트에는 이미 적용되어 있습니다.
+
+<Preview name="money-basic" />
+
+### 금액은 오른쪽 정렬
+
+표에서 금액 열은 오른쪽 정렬합니다. 자릿수가 다른 값들의 끝자리가 맞아야 크기를 즉시 비교할 수 있습니다. 종목명 같은 텍스트 열은 왼쪽 정렬입니다.
+
+### 단위는 작고 흐리게
+
+`8,688,000원`에서 사용자가 읽는 건 숫자이고 `원`은 맥락입니다. 단위를 본문과 같은 크기·굵기로 두면 숫자의 끝을 찾는 데 방해가 됩니다. ORBIT은 단위를 `0.8em`, `opacity 0.7`로 둡니다.
+
+## 줄 간격과 길이
+
+| 상황 | 줄 간격 | 한 줄 길이 |
+| --- | --- | --- |
+| 긴 글 (블로그, 약관) | 1.75 | 40~50자 |
+| UI 본문 | 1.6 | 제한 없음 |
+| 제목 | 1.2~1.4 | 25자 이내 |
+
+한글은 라틴 문자보다 글자당 정보 밀도가 높아 줄 간격을 넉넉히 줘야 합니다. 영문 기준 1.5를 그대로 쓰면 답답합니다.
+
+## 자간
+
+한글은 기본 자간이 살짝 넓게 느껴집니다. ORBIT은 전역에 `-0.01em`, 제목에 `-0.025em`을 적용합니다.
+
+```css
+body { letter-spacing: -0.01em; }
+h1, h2, h3, h4 { letter-spacing: -0.025em; }
+```
+
+<Callout tone="warning" title="자간을 더 좁히지 마세요">
+  -0.03em을 넘어가면 받침이 많은 글자(`짧`, `앓`)에서 획이 붙어 읽기 어려워집니다.
+  제목이 답답해 보인다면 자간이 아니라 줄 간격을 줄이는 편이 낫습니다.
+</Callout>
+
+## 굵기
+
+Pretendard Variable은 100~900을 지원하지만 ORBIT은 세 가지만 씁니다.
+
+- **400 Regular** — 본문
+- **600 SemiBold** — 라벨, 버튼, 강조
+- **700 Bold** — 제목, 금액
+
+500(Medium)은 400과 구분이 잘 안 되고, 800 이상은 한글에서 획이 뭉칩니다.

@@ -1,0 +1,62 @@
+---
+title: Select
+description: 정해진 목록에서 하나를 고릅니다. 네이티브 select를 그대로 써서 모바일 접근성을 확보합니다.
+---
+
+<DocMeta status="stable" since="0.1.0" />
+
+## 기본
+
+<Preview name="select-basic" />
+
+ORBIT의 Select는 **네이티브 `<select>`를 그대로 씁니다.** 커스텀 드롭다운으로 만들지 않은 이유는 명확합니다.
+
+- 모바일에서 OS가 제공하는 휠 피커가 뜹니다. 직접 구현한 목록보다 조작이 쉽습니다
+- 스크린리더가 별도 처리 없이 정확히 읽습니다
+- 목록이 길어도 브라우저가 알아서 스크롤·검색을 처리합니다
+
+## 언제 쓰나
+
+| 상황 | 컴포넌트 |
+| --- | --- |
+| 2~3개 중 하나, 선택지가 짧음 | [SegmentedControl](/docs/components/segmented-control) |
+| 2~5개, 각 선택지에 설명 필요 | [Radio](/docs/components/radio) |
+| 5개 이상, 목록이 길어질 수 있음 | **Select** |
+| 검색이 필요할 만큼 많음 | Combobox (준비 중) |
+
+<Callout tone="warning" title="선택지가 3개 이하라면 다시 생각해 보세요">
+  Select는 열기 전까지 선택지를 볼 수 없습니다. 선택지가 적다면 라디오나
+  세그먼트로 펼쳐두는 편이 한 번의 탭을 줄여줍니다.
+</Callout>
+
+## 플레이스홀더
+
+`placeholder`를 주면 `value=""`인 비활성 옵션이 맨 위에 추가됩니다. 사용자가 실수로 첫 항목을 고른 채 넘어가는 것을 막습니다.
+
+<DoDont>
+  <Do title="선택을 강제해야 할 때">
+    "출금 계좌를 선택하세요" — 사용자가 의식적으로 고르게 합니다.
+  </Do>
+  <Dont title="의미 있는 기본값이 있는데 비워두기">
+    주문 유형처럼 대부분 "지정가"를 고른다면, 플레이스홀더 대신 기본값을 두는 편이 빠릅니다.
+  </Dont>
+</DoDont>
+
+## Props
+
+<PropsTable
+  rows={[
+    { name: "label", type: "string", description: "필드 라벨." },
+    { name: "description", type: "string", description: "보조 설명." },
+    { name: "error", type: "string", description: "검증 실패 메시지." },
+    { name: "placeholder", type: "string", description: "선택 전 표시할 문구. 비활성 옵션으로 추가됩니다." },
+    { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "높이." },
+    { name: "children", type: "ReactNode", required: true, description: "<option> 요소들." },
+  ]}
+/>
+
+## 접근성
+
+- 네이티브 요소이므로 키보드 조작(↑↓, 첫 글자 타이핑)이 기본 제공됩니다
+- 옵션이 많으면 `<optgroup>`으로 묶어 스크린리더가 구조를 읽게 하세요
+- 화살표 아이콘에는 `pointer-events: none`이 적용되어 클릭이 select로 전달됩니다

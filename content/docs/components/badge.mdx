@@ -1,0 +1,99 @@
+---
+title: Badge
+description: 항목의 상태나 분류를 짧게 표시합니다. 누를 수 없는 라벨이며, 누를 수 있는 것은 Chip입니다.
+---
+
+<DocMeta status="stable" since="0.1.0" />
+
+## 톤
+
+<Preview name="badge-tones" />
+
+배지는 **상태를 알리는 라벨**입니다. 클릭할 수 없고, 클릭해야 한다면 [Chip](#필터-칩-chip)이나 버튼을 씁니다.
+
+| 톤 | 뜻 | 예시 |
+| --- | --- | --- |
+| `neutral` | 분류, 중립 정보 | 국내주식, 일반 |
+| `accent` | 주목할 정보 | 신규, 추천 |
+| `brand` | 캠페인 | 이벤트, 한정 |
+| `success` | 완료 | 체결, 승인 |
+| `warning` | 주의 | 정정, 예약 |
+| `danger` | 문제 | 거래정지, 관리종목 |
+
+## 변형
+
+<Preview name="badge-variants" />
+
+기본은 `soft`입니다. `solid`는 배경 위에서 강하게 튀므로 정말 놓치면 안 되는 정보에만 씁니다. `outline`은 카드 안에 배지가 여러 개 놓여 배경색이 답답할 때 씁니다.
+
+<Callout tone="tip" title="배지가 세 개를 넘으면">
+  한 항목에 배지가 여러 개 붙으면 어느 것도 눈에 들어오지 않습니다. 가장
+  중요한 하나만 남기고 나머지는 상세 화면으로 옮기는 편이 낫습니다.
+</Callout>
+
+## 필터 칩 (Chip)
+
+<Preview name="chip-filter" />
+
+Chip은 **누를 수 있는 배지**입니다. 주로 목록 필터로 씁니다. `aria-pressed`로 선택 상태를 알립니다.
+
+<DoDont>
+  <Do title="Chip은 필터, Badge는 상태">
+    "국내주식 / 해외주식" 필터는 Chip. "거래정지" 표시는 Badge.
+  </Do>
+  <Dont title="Badge를 클릭 가능하게">
+    Badge에 `onClick`을 달면 키보드로 접근할 수 없고, 누를 수 있다는 시각적
+    신호도 없습니다.
+  </Dont>
+</DoDont>
+
+## Props
+
+### Badge Props
+
+<PropsTable
+  rows={[
+    {
+      name: "tone",
+      type: '"neutral" | "accent" | "brand" | "success" | "warning" | "danger"',
+      default: '"neutral"',
+      description: "의미에 따른 색. 장식이 아니라 상태를 뜻합니다.",
+    },
+    {
+      name: "variant",
+      type: '"soft" | "solid" | "outline"',
+      default: '"soft"',
+      description: "강조 정도.",
+    },
+    {
+      name: "size",
+      type: '"sm" | "md"',
+      default: '"md"',
+      description: "높이. sm 20px, md 24px.",
+    },
+  ]}
+/>
+
+### Chip Props
+
+<PropsTable
+  rows={[
+    {
+      name: "selected",
+      type: "boolean",
+      default: "false",
+      description: "선택 상태. aria-pressed 로 보조기기에 전달됩니다.",
+    },
+    {
+      name: "onClick",
+      type: "() => void",
+      description: "선택 토글 핸들러.",
+    },
+  ]}
+/>
+
+## 접근성
+
+- 배지의 색만으로 뜻이 전달되지 않도록, 텍스트를 반드시 함께 둡니다
+- 숫자 배지(알림 개수)에는 `aria-label`로 맥락을 붙입니다 — "3"이 아니라 "읽지 않은 알림 3개"
+- Chip은 `<button>`이므로 Tab으로 이동하고 Space/Enter로 토글됩니다

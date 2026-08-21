@@ -1,0 +1,138 @@
+---
+title: Button
+description: 사용자가 어떤 동작을 실행하도록 만드는 가장 기본적인 컴포넌트. 화면에서 가장 중요한 동작 하나만 primary가 됩니다.
+---
+
+<DocMeta status="stable" since="0.1.0" figma="https://www.figma.com/community" source="https://github.com/miraeasset/orbit" />
+
+## 변형
+
+<Preview name="button-variants" />
+
+| 변형 | 언제 쓰나 |
+| --- | --- |
+| `primary` | 화면에서 가장 중요한 동작. 한 화면에 하나만 |
+| `secondary` | primary와 나란히 놓이는 보조 동작 |
+| `outline` | 여러 개가 동등하게 놓일 때 |
+| `ghost` | 취소처럼 눈에 덜 띄어야 하는 동작 |
+| `danger` | 되돌릴 수 없는 파괴적 동작. 매도, 계좌 해지 |
+| `brand` | 캠페인·이벤트. 브랜드를 환기할 때만 |
+
+<Callout tone="warning" title="한 화면에 primary는 하나">
+  primary가 둘이면 사용자는 무엇을 눌러야 할지 판단해야 합니다. 시스템이
+  대신 판단해 주는 것이 primary 버튼의 존재 이유입니다.
+</Callout>
+
+## 크기
+
+<Preview name="button-sizes" />
+
+모바일의 주요 액션은 `lg`, 데스크톱 폼은 `md`, 표 안의 인라인 액션은 `sm`을 씁니다.
+
+## 상태
+
+<Preview name="button-states" />
+
+로딩 중에는 라벨 자리에 스피너가 뜨지만 **버튼의 크기와 위치는 그대로입니다.** 라벨을 "처리 중..."으로 바꾸면 너비가 변해 버튼이 손가락 아래에서 움직이고, 옆 버튼까지 밀립니다.
+
+라벨은 DOM에 남아 있으므로 스크린리더가 읽는 이름도 바뀌지 않습니다. `loading`이 켜지면 클릭이 막히고 `aria-busy="true"`가 붙습니다.
+
+## 아이콘
+
+<Preview name="button-icons" />
+
+아이콘은 라벨을 **보조**합니다. 아이콘만으로 뜻이 전달되지 않는다면 라벨을 지우지 마세요. 아이콘 전용 버튼이 꼭 필요하다면 `IconButton`을 쓰고 `label`을 반드시 채웁니다.
+
+<DoDont>
+  <Do title="동작을 그대로 적는다">
+    "20,000원 매수하기" — 무엇이 일어날지 버튼만 보고 알 수 있습니다.
+  </Do>
+  <Dont title="모호한 라벨">
+    "확인", "제출", "예" — 무엇을 확인하는지 다이얼로그 본문을 다시 읽어야 합니다.
+  </Dont>
+</DoDont>
+
+## 전체 너비
+
+<Preview name="button-full" align="center" />
+
+모바일 하단에 고정되는 주요 액션은 `fullWidth`를 씁니다. 데스크톱 폼에서는 대개 필요하지 않습니다 — 너비가 넓어지면 클릭하기 쉬워지는 게 아니라 시선만 분산됩니다.
+
+## Props
+
+<PropsTable
+  rows={[
+    {
+      name: "variant",
+      type: '"primary" | "secondary" | "outline" | "ghost" | "danger" | "brand"',
+      default: '"primary"',
+      description: "시각적 강조 단계. 화면 내 위계에 따라 고릅니다.",
+    },
+    {
+      name: "size",
+      type: '"sm" | "md" | "lg"',
+      default: '"md"',
+      description: "높이와 안쪽 여백. sm 32px, md 40px, lg 48px.",
+    },
+    {
+      name: "loading",
+      type: "boolean",
+      default: "false",
+      description: "스피너를 표시하고 클릭을 막습니다. 라벨과 너비는 유지됩니다.",
+    },
+    {
+      name: "fullWidth",
+      type: "boolean",
+      default: "false",
+      description: "부모 너비를 모두 차지합니다.",
+    },
+    {
+      name: "prefixIcon",
+      type: "ReactNode",
+      description: "라벨 앞 아이콘. 16px 크기를 권장합니다.",
+    },
+    {
+      name: "suffixIcon",
+      type: "ReactNode",
+      description: "라벨 뒤 아이콘. 주로 방향 표시에 씁니다.",
+    },
+    {
+      name: "disabled",
+      type: "boolean",
+      default: "false",
+      description: "비활성. 왜 비활성인지 근처에 설명을 함께 두세요.",
+    },
+  ]}
+/>
+
+### IconButton
+
+<PropsTable
+  rows={[
+    {
+      name: "label",
+      type: "string",
+      required: true,
+      description: "스크린리더가 읽을 동작 설명. 툴팁으로도 표시됩니다.",
+    },
+    {
+      name: "variant",
+      type: "ButtonVariant",
+      default: '"ghost"',
+      description: "Button과 동일한 변형을 씁니다.",
+    },
+    {
+      name: "size",
+      type: '"sm" | "md" | "lg"',
+      default: '"md"',
+      description: "정사각형 크기. sm 32px, md 40px, lg 48px.",
+    },
+  ]}
+/>
+
+## 접근성
+
+- `<button>` 요소를 그대로 씁니다. `<div onClick>`은 키보드로 접근할 수 없습니다
+- Enter와 Space 모두로 실행됩니다 (브라우저 기본 동작)
+- `loading` 중에는 `aria-busy="true"`가 붙고 클릭이 막힙니다
+- 링크로 이동해야 한다면 버튼이 아니라 `<a>`를 쓰세요. 새 탭 열기·주소 복사가 동작해야 합니다

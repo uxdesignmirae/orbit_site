@@ -1,0 +1,57 @@
+---
+title: Switch
+description: 켜고 끄면 곧바로 반영되는 설정. 저장 버튼이 있는 폼에서는 쓰지 않습니다.
+---
+
+<DocMeta status="stable" since="0.1.0" />
+
+## 기본
+
+<Preview name="switch-basic" />
+
+Switch의 핵심 규칙은 하나입니다. **켜는 순간 적용되어야 합니다.** 저장 버튼을 눌러야 반영되는 화면이라면 [Checkbox](/docs/components/checkbox)를 쓰세요.
+
+사용자는 스위치를 물리적인 전등 스위치처럼 인식합니다. 올렸는데 아무 일도 일어나지 않고 하단의 저장 버튼을 눌러야 한다면, 그 사이에 화면을 벗어난 사용자는 설정이 바뀌었다고 믿은 채 떠납니다.
+
+## 설정 목록
+
+<Preview name="switch-settings" />
+
+설정 화면에서는 `justified`를 씁니다. 라벨이 왼쪽, 스위치가 오른쪽 끝에 붙어 세로로 훑기 좋습니다.
+
+<Callout tone="warning" title="즉시 반영 = 즉시 실패 가능">
+  네트워크 요청이 실패하면 스위치를 원래 상태로 되돌리고 이유를 알려야 합니다.
+  실패했는데 켜진 채로 두면 사용자는 설정이 저장됐다고 믿습니다.
+</Callout>
+
+## 라벨 쓰기
+
+스위치 라벨은 **켜졌을 때의 상태**를 적습니다.
+
+| 나쁜 예 | 좋은 예 |
+| --- | --- |
+| 알림 설정 | 체결 알림 받기 |
+| 야간 모드 사용 안 함 | 야간 모드 |
+| 자동 로그인 여부 | 자동 로그인 |
+
+부정형("~하지 않기")은 켜짐과 꺼짐이 이중 부정이 되어 헷갈립니다.
+
+## Props
+
+<PropsTable
+  rows={[
+    { name: "label", type: "ReactNode", description: "켜졌을 때의 상태를 적습니다." },
+    { name: "description", type: "string", description: "무엇이 달라지는지 한 줄 설명." },
+    { name: "size", type: '"sm" | "md"', default: '"md"', description: "트랙 크기. sm 20×36px, md 24×44px." },
+    { name: "justified", type: "boolean", default: "false", description: "라벨 왼쪽, 스위치 오른쪽 끝 배치. 설정 목록에 씁니다." },
+    { name: "checked", type: "boolean", description: "제어 컴포넌트의 상태." },
+    { name: "defaultChecked", type: "boolean", description: "비제어 컴포넌트의 초기 상태." },
+    { name: "disabled", type: "boolean", default: "false", description: "비활성. 왜 못 켜는지 설명을 함께 두세요." },
+  ]}
+/>
+
+## 접근성
+
+- `role="switch"`가 붙어 스크린리더가 "켜짐/꺼짐"으로 읽습니다
+- Space로 토글됩니다
+- 색만으로 상태를 구분하지 않도록 손잡이 위치가 함께 바뀝니다
